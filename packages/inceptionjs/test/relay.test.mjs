@@ -152,6 +152,20 @@ test('tls serves wss:// and https:// itself', async () => {
   await relay.close();
 });
 
+test('the url of a relay on an IPv6 address has the address in brackets', async (t) => {
+  const relay = await startRelay({ host: '::1', log: quiet }).catch((error) => {
+    if (error.code === 'EADDRNOTAVAIL' || error.code === 'EAFNOSUPPORT') return null;
+    throw error;
+  });
+  if (!relay) return t.skip('no IPv6 loopback here');
+  t.after(() => relay.close());
+  assert.match(relay.url, /^ws:\/\/\[::1\]:\d+\/$/);
+  const { ws, next } = await client(relay.url);
+  const hello = await next((p) => p.type === 0x03 && p.id === 0);
+  assert.equal(hello.payload.readUInt32LE(0), 128);
+  ws.close();
+});
+
 test('close({graceMs}) refuses new sessions, fails /healthz and waits for open ones to finish', async () => {
   const relay = await startRelay({ log: quiet });
   const http = relay.url.replace('ws://', 'http://');
