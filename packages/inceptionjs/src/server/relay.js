@@ -361,7 +361,8 @@ export async function startRelay(options = {}) {
     server.listen(port, host, resolve);
   });
   const actualPort = server.address().port;
-  const url = `${tls ? 'wss' : 'ws'}://${host}:${actualPort}/`;
+  // An IPv6 address goes in brackets in a URL (ws://[::1]:5001/).
+  const url = `${tls ? 'wss' : 'ws'}://${net.isIPv6(host) ? `[${host}]` : host}:${actualPort}/`;
   log('info', `listening on ${url}${secret ? ' (tokens required)' : ''}${dev ? ` (dev: loopback to ports ${[...policy.devPorts].join(', ') || 'none'})` : ''}`);
   return {
     url,

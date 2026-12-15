@@ -11,6 +11,11 @@ break the API).
 
 - `@inceptionjs/react` 0.1.2: the `overscan` prop.
 
+### Fixed
+
+- A relay listening on an IPv6 address (`host: '::1'`, `--host ::1`) reports a URL that
+  parses: `ws://[::1]:5001/` instead of `ws://::1:5001/`.
+
 ## 0.1.7 (2026-11-16)
 
 New engine files, now four: `inception-engine-cjk.ttc` (the CJK font) joins
